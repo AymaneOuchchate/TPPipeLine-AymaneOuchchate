@@ -98,7 +98,9 @@ Le détail et les limites des preuves sont décrits dans
 
 ## Rapport
 
-Le petit rapport se trouve dans [RAPPORT.md](RAPPORT.md).
+Le petit rapport est disponible au
+[format Word avec les captures](Rapport_TP_JenkinsPipeline_AymaneOuchchate.docx)
+pour le joindre dans Google Classroom, ainsi qu'au [format Markdown](RAPPORT.md).
 
 ## Remise
 
