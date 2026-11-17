@@ -76,7 +76,25 @@ Les fichiers générés, caches et données Jenkins locales sont exclus du dép�
 
 ## Captures d'exécution
 
-Les preuves d'exécution sont décrites dans [docs/captures/README.md](docs/captures/README.md).
+Exécution réelle **n° 1**, le **17 novembre 2026**, sous **Jenkins 2.580.2** :
+**SUCCESS**, **12 tests réussis**, JAR exécuté puis archivé, durée totale **44 s**.
+Le job a récupéré le Jenkinsfile depuis le dépôt **Git local**, branche `main` ;
+la publication et le checkout depuis GitHub restent à finaliser.
+
+### Vue de la pipeline et artefact
+
+![Pipeline Jenkins réussie et JAR archivé](docs/captures/01-pipeline-success.jpg)
+
+### Résultats JUnit
+
+![Les douze tests JUnit réussissent dans Jenkins](docs/captures/02-tests-junit.jpg)
+
+### Fin du journal
+
+![Journal Jenkins terminé avec Finished SUCCESS](docs/captures/03-console-success.jpg)
+
+Le détail et les limites des preuves sont décrits dans
+[docs/captures/README.md](docs/captures/README.md).
 
 ## Rapport
 
