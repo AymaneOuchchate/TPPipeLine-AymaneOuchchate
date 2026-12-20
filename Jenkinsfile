@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    agent { label 'maven-docker-tp' }
 
     options {
         skipDefaultCheckout(true)
@@ -8,11 +8,25 @@ pipeline {
         timeout(time: 15, unit: 'MINUTES')
     }
 
+    parameters {
+        booleanParam(name: 'USE_LOCAL_BUNDLE', defaultValue: false, description: 'Utiliser la copie locale de la branche dans le conteneur Maven.')
+    }
+
+    environment {
+        SONAR_HOST_URL = 'http://sonarqube:9000'
+    }
+
     stages {
         stage('Checkout') {
             steps {
                 deleteDir()
-                checkout scm
+                script {
+                    if (params.USE_LOCAL_BUNDLE) {
+                        sh 'git clone --branch SonarQubePipeLine-OuchchateAymane /tmp/tppipeline-sonarqube.bundle .'
+                    } else {
+                        checkout scm
+                    }
+                }
             }
         }
         stage('Environnement') {
@@ -79,6 +93,25 @@ pipeline {
         stage('Archivage') {
             steps {
                 archiveArtifacts artifacts: 'target/jenkins-pipeline-1.0.0.jar', fingerprint: true
+            }
+        }
+        stage('Analyse SAST et Quality Gate') {
+            steps {
+                withCredentials([string(credentialsId: 'sonarqube-tppipeline-aymaneouchchate', variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        set +x
+                        mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar \
+                            -Dsonar.host.url="$SONAR_HOST_URL" \
+                            -Dsonar.login="$SONAR_TOKEN" \
+                            -Dsonar.qualitygate.wait=true \
+                            -Dsonar.qualitygate.timeout=300
+                    '''
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'target/sonar/report-task.txt', allowEmptyArchive: true
+                }
             }
         }
     }

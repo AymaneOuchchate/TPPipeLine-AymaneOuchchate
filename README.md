@@ -6,6 +6,16 @@ Ce TP met en place l'intégration continue d'une application Java : récupérati
 du code, compilation, tests JUnit, génération d'un JAR exécutable, exécution et
 archivage dans Jenkins. La calculatrice sert de support aux tests automatisés.
 
+## TP Intégration SonarQube
+
+La branche `SonarQubePipeLine-OuchchateAymane` ajoute l’analyse SAST avec SonarQube à ce projet Maven Java. Le build Jenkins nº 3 a compilé le projet, exécuté les 12 tests JUnit et validé le Quality Gate.
+
+Le [rapport du TP SonarQube](RAPPORT-SONARQUBE.md) décrit la configuration, le périmètre de l’analyse et les résultats.
+
+![Étapes du build Jenkins nº 3, dont l’analyse SAST](docs/captures/build-3-jenkins.jpg)
+
+![Résultats SonarQube sur la branche du TP](docs/captures/build-3-sonarqube.jpg)
+
 ## Prérequis
 
 - JDK **21** et Maven **3.9 ou supérieur**, accessibles dans le `PATH` de l'agent Jenkins.
