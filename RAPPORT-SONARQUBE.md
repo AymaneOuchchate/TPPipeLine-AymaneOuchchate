@@ -18,7 +18,7 @@ Dans un job Jenkins configuré pour lire le `Jenkinsfile` depuis Git, sélection
 
 Le build Jenkins nº 3 du 20 décembre 2026 a compilé le projet, exécuté le JAR et terminé avec le statut `SUCCESS`. Les 12 tests JUnit ont réussi, sans échec, erreur ni test ignoré. SonarQube a validé le Quality Gate.
 
-Le tableau de bord affiche 0 vulnérabilité, 0 bug, 0 point sensible et 5 problèmes de maintenabilité. SonarQube affiche une couverture de 0,0 % car le pipeline ne lui transmet aucun rapport de couverture JUnit. Les mesures concernent le code indexé et les règles actives du projet.
+Le tableau de bord affiche 0 vulnérabilité, 0 bug, 0 point sensible et 5 problèmes de maintenabilité. SonarQube affiche une couverture de 0,0 % car le pipeline ne lui transmet aucun rapport de couverture JaCoCo. Les mesures concernent le code indexé et les règles actives du projet.
 
 - [Résultats SonarQube](http://127.0.0.1:9000/dashboard?id=tppipeline-aymaneouchchate)
 - [Build Jenkins nº 3](http://127.0.0.1:8080/job/SonarQube-TPPipeLine-AymaneOuchchate/3/stages/)
