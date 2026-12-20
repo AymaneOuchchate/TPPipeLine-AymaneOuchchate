@@ -6,6 +6,12 @@ Ce TP met en place l'intégration continue d'une application Java : récupérati
 du code, compilation, tests JUnit, génération d'un JAR exécutable, exécution et
 archivage dans Jenkins. La calculatrice sert de support aux tests automatisés.
 
+## TP Intégration SonarQube
+
+La branche `SonarQubePipeLine-OuchchateAymane` ajoute l’analyse SAST avec SonarQube à ce projet Maven Java. Le build Jenkins nº 3 a compilé le projet, exécuté les 12 tests JUnit et validé le Quality Gate.
+
+Le [rapport du TP SonarQube](RAPPORT-SONARQUBE.md) décrit la configuration, le périmètre de l’analyse et les résultats. Les captures de la section « Captures d’exécution » documentent le pipeline Jenkins d’origine.
+
 ## Prérequis
 
 - JDK **21** et Maven **3.9 ou supérieur**, accessibles dans le `PATH` de l'agent Jenkins.
@@ -112,9 +118,3 @@ devoir Google Classroom concerné.
 
 - [Syntaxe déclarative Jenkins](https://www.jenkins.io/doc/book/pipeline/syntax/)
 - [Publication des rapports JUnit](https://www.jenkins.io/doc/pipeline/steps/junit/)
-# TP Intégration SonarQube
-
-La branche `SonarQubePipeLine-OuchchateAymane` ajoute l’analyse SAST avec SonarQube à ce projet Maven Java. Le build Jenkins nº 3 a compilé le projet, exécuté les 12 tests JUnit et validé le Quality Gate.
-
-Le [rapport du TP SonarQube](RAPPORT-SONARQUBE.md) décrit la configuration, le périmètre de l’analyse et les résultats. Les captures ci-dessous documentent l’exécution du pipeline Jenkins d’origine.
-
