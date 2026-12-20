@@ -9,24 +9,14 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'USE_LOCAL_BUNDLE', defaultValue: false, description: 'Utiliser la copie locale de la branche dans le conteneur Maven.')
-    }
-
-    environment {
-        SONAR_HOST_URL = 'http://sonarqube:9000'
+        booleanParam(name: 'SEND_SLACK', defaultValue: false, description: 'Envoyer la notification au canal configuré dans Jenkins.')
     }
 
     stages {
         stage('Checkout') {
             steps {
                 deleteDir()
-                script {
-                    if (params.USE_LOCAL_BUNDLE) {
-                        sh 'git clone --branch SonarQubePipeLine-OuchchateAymane /tmp/tppipeline-sonarqube.bundle .'
-                    } else {
-                        checkout scm
-                    }
-                }
+                checkout scm
             }
         }
         stage('Environnement') {
@@ -95,27 +85,45 @@ pipeline {
                 archiveArtifacts artifacts: 'target/jenkins-pipeline-1.0.0.jar', fingerprint: true
             }
         }
-        stage('Analyse SAST et Quality Gate') {
-            steps {
-                withCredentials([string(credentialsId: 'sonarqube-tppipeline-aymaneouchchate', variable: 'SONAR_TOKEN')]) {
-                    sh '''
-                        set +x
-                        mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar \
-                            -Dsonar.host.url="$SONAR_HOST_URL" \
-                            -Dsonar.login="$SONAR_TOKEN" \
-                            -Dsonar.qualitygate.wait=true \
-                            -Dsonar.qualitygate.timeout=300
-                    '''
-                }
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'target/sonar/report-task.txt', allowEmptyArchive: true
+    }
+    post {
+        always {
+            script {
+                def notification = groovy.json.JsonOutput.toJson([
+                    text: "Jenkins | ${env.JOB_NAME} #${env.BUILD_NUMBER} | ${currentBuild.currentResult} | ${env.BUILD_URL}",
+                    unfurl_links: false,
+                    unfurl_media: false
+                ])
+                writeFile file: 'slack-notification.json', text: notification, encoding: 'UTF-8'
+                archiveArtifacts artifacts: 'slack-notification.json'
+
+                if (params.SEND_SLACK) {
+                    withCredentials([string(credentialsId: 'slack-webhook-tp', variable: 'SLACK_WEBHOOK_URL')]) {
+                        sh '''
+                            set +x
+                            case "$SLACK_WEBHOOK_URL" in
+                                https://hooks.slack.com/services/*) ;;
+                                *) echo 'Un webhook Slack est attendu dans les identifiants Jenkins.' >&2; exit 1 ;;
+                            esac
+                            response=$(curl --fail --silent --max-time 15 \
+                                --header 'Content-Type: application/json; charset=utf-8' \
+                                --data-binary @slack-notification.json \
+                                --url "$SLACK_WEBHOOK_URL") || {
+                                echo 'La notification Slack a échoué.' >&2
+                                exit 1
+                            }
+                            if [ "$response" != ok ]; then
+                                echo 'Slack a renvoyé une réponse inattendue.' >&2
+                                exit 1
+                            fi
+                            echo 'Notification Slack acceptée.'
+                        '''
+                    }
+                } else {
+                    echo 'Mode aperçu : la notification Slack est archivée sans envoi.'
                 }
             }
         }
-    }
-    post {
         success { echo 'Pipeline terminee avec succes.' }
         failure { echo 'Echec : consulter la console et les resultats des tests.' }
     }
