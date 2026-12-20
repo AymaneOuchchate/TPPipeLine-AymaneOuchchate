@@ -10,7 +10,11 @@ archivage dans Jenkins. La calculatrice sert de support aux tests automatisés.
 
 La branche `SonarQubePipeLine-OuchchateAymane` ajoute l’analyse SAST avec SonarQube à ce projet Maven Java. Le build Jenkins nº 3 a compilé le projet, exécuté les 12 tests JUnit et validé le Quality Gate.
 
-Le [rapport du TP SonarQube](RAPPORT-SONARQUBE.md) décrit la configuration, le périmètre de l’analyse et les résultats. Les captures de la section « Captures d’exécution » documentent le pipeline Jenkins d’origine.
+Le [rapport du TP SonarQube](RAPPORT-SONARQUBE.md) décrit la configuration, le périmètre de l’analyse et les résultats.
+
+![Étapes du build Jenkins nº 3, dont l’analyse SAST](docs/captures/build-3-jenkins.jpg)
+
+![Résultats SonarQube sur la branche du TP](docs/captures/build-3-sonarqube.jpg)
 
 ## Prérequis
 

@@ -20,5 +20,10 @@ Le build Jenkins nº 3 du 20 décembre 2026 a compilé le projet, exécuté le J
 
 Le tableau de bord affiche 0 vulnérabilité, 0 bug, 0 point sensible et 5 problèmes de maintenabilité. SonarQube affiche une couverture de 0,0 % car le pipeline ne lui transmet aucun rapport de couverture JaCoCo. Les mesures concernent le code indexé et les règles actives du projet.
 
+Le périmètre correspond au dépôt Java existant `TPPipeLine-AymaneOuchchate`, une calculatrice exécutée en ligne de commande. Le code analysé et ses résultats sont documentés tels qu’ils se présentaient lors du build nº 3.
+
+- [Capture du pipeline Jenkins](docs/captures/build-3-jenkins.jpg)
+- [Capture du Quality Gate SonarQube](docs/captures/build-3-sonarqube.jpg)
+
 - [Résultats SonarQube](http://127.0.0.1:9000/dashboard?id=tppipeline-aymaneouchchate)
 - [Build Jenkins nº 3](http://127.0.0.1:8080/job/SonarQube-TPPipeLine-AymaneOuchchate/3/stages/)
