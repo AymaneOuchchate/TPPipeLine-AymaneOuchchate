@@ -97,7 +97,7 @@ pipeline {
         }
         stage('Analyse SAST et Quality Gate') {
             steps {
-                withCredentials([string(credentialsId: 'sonarqube-tp', variable: 'SONAR_TOKEN')]) {
+                withCredentials([string(credentialsId: 'sonarqube-tppipeline-aymaneouchchate', variable: 'SONAR_TOKEN')]) {
                     sh '''
                         set +x
                         mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar \
