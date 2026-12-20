@@ -10,6 +10,10 @@ archivage dans Jenkins. La calculatrice sert de support aux tests automatisés.
 
 La branche `SlackPipeLine-OuchchateAymane` prépare une notification de fin de build pour Slack. L’aperçu est disponible dans les artefacts Jenkins. Le paramètre `SEND_SLACK` active l’envoi vers le canal associé au webhook. Le [rapport du TP Slack](RAPPORT-SLACK.md) décrit la configuration et les résultats.
 
+![Build Slack nº 1 et notification archivée en mode aperçu](docs/captures/slack-pipeline.jpg)
+
+![Compilation et publication des tests JUnit](docs/captures/slack-tests.jpg)
+
 ## TP Intégration SonarQube
 
 La branche `SonarQubePipeLine-OuchchateAymane` ajoute l’analyse SAST avec SonarQube à ce projet Maven Java. Le build Jenkins nº 3 a compilé le projet, exécuté les 12 tests JUnit et validé le Quality Gate.

@@ -16,6 +16,9 @@ Configurer un job **Pipeline script from SCM** sur le dépôt et la branche `*/S
 
 ## Résultats
 
-Le compte rendu de l’exécution Jenkins sera complété après vérification du build. L’envoi en conditions réelles nécessite un canal Slack et son webhook.
+Le build Jenkins nº 1 du 20 décembre 2026 a chargé le `Jenkinsfile` depuis GitHub et s’est terminé avec le statut `SUCCESS`. Maven a compilé le projet avec Java 21. Les 12 tests JUnit ont réussi et le JAR a été exécuté puis archivé. Jenkins a produit et archivé `slack-notification.json`. Cette exécution a utilisé le mode aperçu. La réception d’un message dans Slack reste à vérifier après configuration du canal et de son webhook.
+
+- [Capture du build nº 1 et de l’aperçu](docs/captures/slack-pipeline.jpg)
+- [Capture de l’étape de tests](docs/captures/slack-tests.jpg)
 
 [Documentation Slack sur les webhooks entrants](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/)
