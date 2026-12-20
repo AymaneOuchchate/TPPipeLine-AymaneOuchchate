@@ -1,8 +1,8 @@
 # TP Intégration SonarQube
 
-**Auteur** Aymane Ouchchate  
-**Projet** TPPipeLine-AymaneOuchchate  
-**Branche de travail** `SonarQubePipeLine-OuchchateAymane`
+- **Auteur** Aymane Ouchchate
+- **Projet** TPPipeLine-AymaneOuchchate
+- **Branche de travail** `SonarQubePipeLine-OuchchateAymane`
 
 ## Configuration
 
