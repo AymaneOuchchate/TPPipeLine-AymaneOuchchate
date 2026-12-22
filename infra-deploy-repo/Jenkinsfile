@@ -1,0 +1,68 @@
+pipeline {
+    agent none
+    options {
+        disableConcurrentBuilds()
+        timeout(time: 60, unit: 'MINUTES')
+        skipDefaultCheckout()
+    }
+    parameters {
+        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: '', description: 'Compte ou organisation Docker Hub')
+    }
+    stages {
+        stage('Préparer la version') {
+            agent { label 'tp-deploy' }
+            steps {
+                checkout scm
+                script {
+                    if (!(params.DOCKERHUB_NAMESPACE ==~ /[a-z0-9][a-z0-9_-]*/)) {
+                        error('Renseigner le compte Docker Hub.')
+                    }
+                    env.DEPLOY_COMMIT = sh(returnStdout: true, script: 'git rev-parse HEAD').trim()
+                    env.COMPONENT_COMMIT = fileExists('infra-deploy-repo/compose.yaml') ? env.DEPLOY_COMMIT : ''
+                    env.RELEASE_TAG = "rel-${env.BUILD_NUMBER}-${env.DEPLOY_COMMIT.take(12)}"
+                }
+            }
+        }
+        stage('Construire et publier les deux images') {
+            parallel {
+                stage('Frontend') {
+                    steps {
+                        build job: 'tp-frontend', wait: true, propagate: true, parameters: [
+                            string(name: 'DOCKERHUB_NAMESPACE', value: params.DOCKERHUB_NAMESPACE),
+                            string(name: 'RELEASE_TAG', value: env.RELEASE_TAG),
+                            string(name: 'SOURCE_COMMIT', value: env.COMPONENT_COMMIT)
+                        ]
+                    }
+                }
+                stage('Backend') {
+                    steps {
+                        build job: 'tp-backend', wait: true, propagate: true, parameters: [
+                            string(name: 'DOCKERHUB_NAMESPACE', value: params.DOCKERHUB_NAMESPACE),
+                            string(name: 'RELEASE_TAG', value: env.RELEASE_TAG),
+                            string(name: 'SOURCE_COMMIT', value: env.COMPONENT_COMMIT)
+                        ]
+                    }
+                }
+            }
+        }
+        stage('Déployer et vérifier') {
+            agent { label 'tp-deploy' }
+            steps {
+                checkout scm
+                sh 'git checkout --detach "$DEPLOY_COMMIT"'
+                script {
+                    def composeDir = fileExists('infra-deploy-repo/compose.yaml') ? 'infra-deploy-repo' : '.'
+                    dir(composeDir) {
+                        withCredentials([
+                            usernamePassword(credentialsId: 'dockerhub-creds',
+                                usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_TOKEN'),
+                            string(credentialsId: 'tp-postgres-password', variable: 'DB_PASSWORD')
+                        ]) {
+                            sh 'bash deploy.sh'
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

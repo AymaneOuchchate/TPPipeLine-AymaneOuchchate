@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>État du déploiement</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>État du déploiement</h1>
+    <p>Vérifie la communication entre le frontend, l’API Java et PostgreSQL.</p>
+    <dl>
+      <div><dt>Frontend</dt><dd class="available">Accessible</dd></div>
+      <div><dt>API Java</dt><dd id="backend">Vérification…</dd></div>
+      <div><dt>PostgreSQL</dt><dd id="database">Vérification…</dd></div>
+      <div><dt>Version du backend</dt><dd id="version">—</dd></div>
+    </dl>
+    <div class="actions">
+      <button type="button" id="refresh">Vérifier la connexion</button>
+      <span id="message" role="status"></span>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+pipeline {
+    agent { label 'tp-docker' }
+    options {
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+        skipDefaultCheckout()
+    }
+    parameters {
+        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: '', description: 'Compte ou organisation Docker Hub')
+        string(name: 'RELEASE_TAG', defaultValue: '', description: 'Tag commun fourni par le job de déploiement')
+        string(name: 'SOURCE_COMMIT', defaultValue: '', description: 'Commit commun pour un dépôt GitHub unique')
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                script {
+                    if (!(params.DOCKERHUB_NAMESPACE ==~ /[a-z0-9][a-z0-9_-]*/)) {
+                        error('Renseigner le compte Docker Hub.')
+                    }
+                    if (params.SOURCE_COMMIT) {
+                        if (!(params.SOURCE_COMMIT ==~ /[a-f0-9]{40}/)) {
+                            error('Commit Git invalide.')
+                        }
+                        sh 'git checkout --detach "$SOURCE_COMMIT"'
+                    }
+                    env.IMAGE_TAG = params.RELEASE_TAG ?: sh(returnStdout: true, script: 'git rev-parse HEAD').trim()
+                    if (!(env.IMAGE_TAG ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}/)) {
+                        error('Tag Docker invalide.')
+                    }
+                    env.IMAGE_REF = "${params.DOCKERHUB_NAMESPACE}/tp-deploiement-backend:${env.IMAGE_TAG}"
+                    env.COMPONENT_DIR = fileExists('backend-repo/Dockerfile') ? 'backend-repo' : '.'
+                }
+            }
+        }
+        stage('Build et vérification') {
+            steps {
+                dir(env.COMPONENT_DIR) {
+                    sh 'docker build --tag "$IMAGE_REF" .'
+                }
+            }
+        }
+        stage('Publication') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_TOKEN')]) {
+                    sh '''
+                        set -eu
+                        set +x
+                        export DOCKER_CONFIG="$(mktemp -d)"
+                        trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+                        printf '%s' "$REGISTRY_TOKEN" | docker login --username "$REGISTRY_USER" --password-stdin
+                        docker push "$IMAGE_REF"
+                    '''
+                }
+            }
+        }
+    }
+}

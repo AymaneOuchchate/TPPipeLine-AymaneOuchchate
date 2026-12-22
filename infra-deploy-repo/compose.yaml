@@ -1,0 +1,47 @@
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE:?Définir FRONTEND_IMAGE}:${FRONTEND_TAG:?Définir FRONTEND_TAG}
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8088}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    image: ${BACKEND_IMAGE:?Définir BACKEND_IMAGE}:${BACKEND_TAG:?Définir BACKEND_TAG}
+    environment:
+      APP_VERSION: ${BACKEND_TAG}
+      DATABASE_URL: jdbc:postgresql://db:5432/tp?connectTimeout=3&socketTimeout=4
+      DB_USER: tp
+      DB_PASSWORD: ${DB_PASSWORD:?Définir DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080;
+          printf "GET /api/status HTTP/1.0\r\n\r\n" >&3;
+          read -r protocol status rest <&3; test "$$status" = 200'
+      start_period: 20s
+      interval: 5s
+      timeout: 8s
+      retries: 10
+
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:15}
+    environment:
+      POSTGRES_DB: tp
+      POSTGRES_USER: tp
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Définir DB_PASSWORD}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tp", "-d", "tp"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
