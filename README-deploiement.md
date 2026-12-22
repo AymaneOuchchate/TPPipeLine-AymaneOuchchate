@@ -20,9 +20,9 @@ Créer deux dépôts d’images Docker Hub, `tp-deploiement-frontend` et `tp-dep
 | `tp-backend` | `backend-repo/Jenkinsfile` | `tp-docker` |
 | `tp-release` | `infra-deploy-repo/Jenkinsfile` | `tp-deploy` |
 
-Configurer les trois jobs Pipeline avec la même branche Git pour ce dépôt. Les agents sont Linux. Les agents de build disposent de Git et Docker. L’agent de déploiement dispose aussi de Docker Compose et curl et doit accéder au moteur Docker de la machine cible.
+Configurer les trois jobs Pipeline avec la même branche Git pour ce dépôt. Les agents sont Linux. Les agents de build disposent de Git et Docker. L’agent de déploiement dispose aussi de Docker Compose et accède au moteur Docker de la machine cible.
 
-Lancer `tp-release` avec le nom du compte Docker Hub. Le job récupère le commit Git et génère un tag commun de forme `rel-<numéro>-<commit>`. Il attend la publication des deux images avant de lancer Compose et de vérifier la réponse de l’API. Chaque exécution de déploiement utilise les deux images de la même version.
+Lancer `tp-release` avec le nom du compte Docker Hub. Le job récupère le commit Git et génère un tag commun de forme `rel-<numéro>-<commit>`. Il attend la publication des deux images avant de lancer Compose et de vérifier la réponse de l’API depuis le conteneur frontend. Chaque exécution utilise les deux images de la même version. Par défaut, le job publie le frontend sur le port 8089 et le script de vérification locale sur le port 8088.
 
 ## Vérification
 

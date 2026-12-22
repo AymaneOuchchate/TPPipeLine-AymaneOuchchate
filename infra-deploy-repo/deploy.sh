@@ -21,6 +21,21 @@ fi
 compose=(docker compose --project-name tp-deploiement)
 "${compose[@]}" pull
 "${compose[@]}" up -d --wait --wait-timeout 120
-response=$(curl --fail --silent --show-error --retry 5 --retry-connrefused "http://127.0.0.1:$HTTP_PORT/api/status")
+response=$("${compose[@]}" exec -T frontend python3 - <<'PY'
+import time
+from urllib.error import URLError
+from urllib.request import urlopen
+
+for attempt in range(6):
+    try:
+        with urlopen("http://127.0.0.1:8080/api/status", timeout=8) as reply:
+            print(reply.read().decode())
+        break
+    except (URLError, TimeoutError):
+        if attempt == 5:
+            raise
+        time.sleep(1)
+PY
+)
 printf '%s\n' "$response" | grep -F "\"version\":\"$RELEASE_TAG\""
 printf '%s\n' "$response" | grep -qF '"database":"connected"'

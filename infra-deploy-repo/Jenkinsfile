@@ -7,6 +7,7 @@ pipeline {
     }
     parameters {
         string(name: 'DOCKERHUB_NAMESPACE', defaultValue: '', description: 'Compte ou organisation Docker Hub')
+        string(name: 'HTTP_PORT', defaultValue: '8089', description: 'Port de publication du frontend')
     }
     stages {
         stage('Préparer la version') {
@@ -16,6 +17,9 @@ pipeline {
                 script {
                     if (!(params.DOCKERHUB_NAMESPACE ==~ /[a-z0-9][a-z0-9_-]*/)) {
                         error('Renseigner le compte Docker Hub.')
+                    }
+                    if (!(params.HTTP_PORT ==~ /[0-9]{4,5}/) || !(params.HTTP_PORT.toInteger() in 1000..65535)) {
+                        error('Renseigner un port de 1000 à 65535.')
                     }
                     env.DEPLOY_COMMIT = sh(returnStdout: true, script: 'git rev-parse HEAD').trim()
                     env.COMPONENT_COMMIT = fileExists('infra-deploy-repo/compose.yaml') ? env.DEPLOY_COMMIT : ''
